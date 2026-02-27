@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>L_avventura_di_Robot_e_Dinosauri</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="QueueLibrary">
+      <HintPath>..\QueueLibrary\bin\Debug\net10.0\QueueLibrary.dll</HintPath>
+    </Reference>
+    <Reference Include="StackLibrary">
+      <HintPath>..\StackLibrary\bin\Debug\net10.0\StackLibrary.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>
