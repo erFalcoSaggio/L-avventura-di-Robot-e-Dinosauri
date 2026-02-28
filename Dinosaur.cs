@@ -18,7 +18,11 @@ namespace L_avventura_di_Robot_e_Dinosauri
             await buildingManager.mutex.WaitAsync(buildingManager.cts.Token);
             try
             {
-                await Task.Delay(Random.Shared.Next(2000));
+                if (buildingManager.queueComponents.Count == 0)
+                {
+                    Console.WriteLine($"{name} found no components in the queue.");
+                    return;
+                }
                 if (buildingManager.queueComponents.Count > 0)
                 {
                     string component = buildingManager.queueComponents.Dequeue();
