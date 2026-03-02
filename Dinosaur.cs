@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Text;
 
@@ -8,6 +9,8 @@ namespace L_avventura_di_Robot_e_Dinosauri
     {
         string name;
         BuildingManager buildingManager;
+
+
         public Dinosaur(string name, BuildingManager buildingManager)
         {
             this.name = name;
@@ -15,38 +18,56 @@ namespace L_avventura_di_Robot_e_Dinosauri
         }
         public async Task TakeComponent()
         {
-            await buildingManager.mutex.WaitAsync(buildingManager.cts.Token);
-            try
+            await Task.Delay(Random.Shared.Next(200, 600), buildingManager.cts.Token);
+            while (true)
             {
-                if (buildingManager.queueComponents.Count == 0)
+                try
                 {
-                    Console.WriteLine($"{name} found no components in the queue.");
-                    return;
-                }
-                if (buildingManager.queueComponents.Count > 0)
-                {
-                    string component = buildingManager.queueComponents.Dequeue();
-                    Console.WriteLine($"{name} took component {component} from the queue.");
-                    buildingManager.stackComponentsToBuild.Push(component);
-                    Console.WriteLine($"{name} added component {component} to the stack of components to build.");
-                    if (buildingManager.stackComponentsToBuild.Count > BuildingManager.buildingLimit)
+                    await buildingManager.mutex.WaitAsync(buildingManager.cts.Token);
+                    try
                     {
-                        Console.WriteLine($"{name} has reached the building limit. Cannot add more components to the stack.");
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine($"BUILT SUCCESSFULLY.");
-                        Console.ForegroundColor = ConsoleColor.White;
-                        buildingManager.cts.Cancel();
+                        if (buildingManager.queueComponents.Count == 0)
+                        {
+                            await Task.Delay(100, buildingManager.cts.Token);
+                            continue;
+                        }
+                        string item = buildingManager.queueComponents.Dequeue();
+                        Console.WriteLine($"[DINO] {this.name} take {item}");
+
+                        await Task.Delay(500, buildingManager.cts.Token);
+
+                        await buildingManager.mutexStack.WaitAsync(buildingManager.cts.Token);
+                        try
+                        {
+                            buildingManager.stackComponentsToBuild.Push(item);
+                            Console.ForegroundColor = ConsoleColor.Yellow;
+                            Console.WriteLine($"[DINO] {this.name} is building with {item}..");
+                            Console.ForegroundColor = ConsoleColor.White;
+
+                            if (buildingManager.stackComponentsToBuild.Count == 5)
+                            {
+                                buildingManager.stackComponentsToBuild.Clear();
+                                Console.ForegroundColor = ConsoleColor.Green;
+                                Console.WriteLine("PORTALE BUILT!!");
+                                Console.ForegroundColor = ConsoleColor.White;
+                            }
+                        }
+                        finally
+                        {
+                            buildingManager.mutexStack.Release();
+                        }
+                    }
+                    finally
+                    {
+                        buildingManager.mutex.Release(); 
                     }
                 }
-                else
+                catch (OperationCanceledException)
                 {
-                    Console.WriteLine($"{name} found no components in the queue.");
+                    Console.WriteLine("Dinosaur stopped.");
+                    break;
                 }
-            }
-            finally
-            {
-                buildingManager.mutex.Release();
-            }
+            } 
         }
     }
 }

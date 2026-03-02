@@ -11,42 +11,34 @@ namespace L_avventura_di_Robot_e_Dinosauri
             Console.WriteLine("     ,     ,\r\n    (\\____/)\r\n     (_oo_)\r\n       (O)\r\n     __||__    \\)\r\n  []/______\\[] /\r\n  / \\______/ \\/\r\n /    /__\\\r\n(\\   /____\\\r\n");
             Console.Write("               __\r\n              / _)\r\n     _.----._/ /\r\n    /         /\r\n __/ (  | (  |\r\n/__.-'|_|--|_|\r\n");
             BuildingManager buildingManager = new BuildingManager();
-            Robot robot = new Robot("Robo", buildingManager);
-            Dinosaur dinosaur = new Dinosaur("Dino", buildingManager);
-            Task robotTask = Task.Run(async () =>
-            {
-                int i = 0;
+            int nRobots = 3;
+            int nDinos = 5;
+            Robot[]? robots;
+            Dinosaur[]? dinos;
+            robots = new Robot[nRobots];
 
-                try
-                {
-                    while (!buildingManager.cts.Token.IsCancellationRequested)
-                    {
-                        await robot.AddComponent("Component-" + (++i));
-                        await Task.Delay(300, buildingManager.cts.Token);
-                    }
-                }
-                catch (OperationCanceledException)
-                {
-                    Console.WriteLine("Robot stopped.");
-                }
-            });
+            for (int i = 0; i < nRobots; i++)
+                robots[i] = new Robot($"robot{i}", buildingManager);
+            
+            dinos = new Dinosaur[nDinos];
 
-            Task dinosaurTask = Task.Run(async () =>
-            {
-                try
-                {
-                    while (!buildingManager.cts.Token.IsCancellationRequested)
-                    {
-                        await dinosaur.TakeComponent();
-                        await Task.Delay(300, buildingManager.cts.Token);
-                    }
-                }
-                catch (OperationCanceledException)
-                {
-                    Console.WriteLine("Dinosaur stopped.");
-                }
-            });
-            await Task.WhenAll(robotTask, dinosaurTask);
+            for (int i = 0; i < nDinos; i++)
+                dinos[i] = new Dinosaur($"dino{i}", buildingManager);
+            //tasks
+            List<Task> WorkTask = new List<Task>();
+
+            Console.WriteLine("Press ENTER to stop.");
+
+            foreach (Robot r in robots)
+                WorkTask.Add(r.AddComponent());
+
+            foreach (Dinosaur d in dinos)
+                WorkTask.Add(d.TakeComponent());
+
+            Console.ReadLine();
+
+            buildingManager.cts.Cancel();
+            await Task.WhenAll(WorkTask);
             Console.WriteLine("Finished.");
         }
     }
